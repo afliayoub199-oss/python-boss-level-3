@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python Boss Level 3</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header><div class="eyebrow">BAC SCIENCES EXPÉRIMENTALES · PYTHON</div><h1>PYTHON <span>BOSS LEVEL 3</span></h1>
+<p>Gestion intelligente d'une Olympiade internationale</p><div class="chips"><span>Dashboard interactif</span><span>Classement automatique</span><span>Analyse des cycles</span></div></header>
+<main>
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="alerts">{% for cat,msg in messages %}<div class="alert {{cat}}">{{msg}}</div>{% endfor %}</div>{% endif %}{% endwith %}
+<section class="stats">
+<div class="stat"><small>Candidats</small><b>{{stats.count}}</b></div><div class="stat"><small>Moyenne générale</small><b>{{stats.average}}</b></div>
+<div class="stat"><small>Moyenne ≥ 15</small><b>{{stats.above15}}</b></div><div class="stat"><small>Moyenne &lt; 10</small><b>{{stats.below10}}</b></div>
+<div class="stat"><small>Meilleure moyenne</small><b>{{stats.best}}</b></div></section>
+<div class="grid">
+<section class="panel"><div class="panelhead"><h2>＋ Ajouter un candidat</h2><span class="tag">Saisie contrôlée</span></div>
+<form action="{{url_for('add')}}" method="post"><div class="fields"><label>Code candidat<input name="code" required maxlength="30" placeholder="Ex. CAND001"></label><label>Nom complet<input name="name" required placeholder="Nom et prénom"></label></div>
+<h3>Notes des cinq matières /20</h3><div class="fields notes">{% for s in subjects %}<label>{{s}}<input type="number" name="n{{loop.index0}}" min="0" max="20" step="0.25" required value="0"></label>{% endfor %}</div>
+<h3>Final Boss — Moyennes des trois cycles /20</h3><div class="fields cycles">{% for i in range(1,4) %}<label>Cycle {{i}}<input type="number" name="c{{i}}" min="0" max="20" step="0.25" value="0"></label>{% endfor %}</div>
+<button class="primary" type="submit">Enregistrer le candidat</button></form></section>
+<section class="panel"><h2>Analyse des performances</h2><div class="metric"><span>Matière la plus difficile</span><b>{{hardest}}</b></div><div class="metric"><span>Matière la plus réussie</span><b>{{easiest}}</b></div>
+<h3>Moyenne par matière</h3>{% for subject,value in subject_averages %}<div class="barrow"><div><span>{{subject}}</span><b>{{value}}/20</b></div><div class="bar"><i style="width:{{value*5}}%"></i></div></div>{% else %}<p class="muted">Ajoute des candidats pour afficher les statistiques.</p>{% endfor %}</section></div>
+<section class="panel"><div class="panelhead"><h2>🏆 Classement général</h2><form action="{{url_for('search')}}" class="search"><input name="q" placeholder="Rechercher code ou nom"><button>Rechercher</button></form></div>
+<p class="muted">Critères : moyenne décroissante, note de mathématiques, note de physique, puis code alphabétique.</p>
+<div class="tablewrap"><table><thead><tr><th>Rang</th><th>Code</th><th>Candidat</th>{% for s in subjects %}<th>{{s}}</th>{% endfor %}<th>Moyenne</th><th>Action</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><b class="rank">{{loop.index}}</b></td><td>{{r.code}}</td><td>{{r.name}}</td>{% for j in range(5) %}<td>{{'%.2f'|format(r['n'~j])}}</td>{% endfor %}<td><strong>{{'%.2f'|format((r.n0+r.n1+r.n2+r.n3+r.n4)/5)}}</strong></td><td><form method="post" action="{{url_for('delete',candidate_id=r.id)}}" onsubmit="return confirm('Supprimer ce candidat ?')"><button class="danger">Supprimer</button></form></td></tr>
+{% else %}<tr><td colspan="9" class="empty">Aucun candidat. Ajoute le premier candidat avec le formulaire.</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="panel"><h2>📈 Final Boss — Classement des trois cycles</h2><p class="muted">Classement selon la somme des moyennes des cycles 1, 2 et 3.</p>
+<div class="tablewrap"><table><thead><tr><th>Rang</th><th>Candidat</th><th>Cycle 1</th><th>Cycle 2</th><th>Cycle 3</th><th>Moyenne des cycles</th><th>Progression</th></tr></thead><tbody>
+{% for r in cycles %}<tr><td>{{loop.index}}</td><td>{{r.name}}</td><td>{{'%.2f'|format(r.c1)}}</td><td>{{'%.2f'|format(r.c2)}}</td><td>{{'%.2f'|format(r.c3)}}</td><td>{{'%.2f'|format((r.c1+r.c2+r.c3)/3)}}</td><td>{{'%+.2f'|format(r.c3-r.c1)}}</td></tr>{% else %}<tr><td colspan="7" class="empty">Aucune donnée disponible.</td></tr>{% endfor %}</tbody></table></div>
+</section><form method="post" action="{{url_for('clear')}}" onsubmit="return confirm('Effacer tous les candidats ? Cette action est irréversible.')"><button class="danger">Effacer toutes les données</button></form>
+</main><footer>PYTHON BOSS LEVEL 3 · Application Flask · Interface en français</footer></body></html>
